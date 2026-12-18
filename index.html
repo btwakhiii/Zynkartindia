@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZynkKart — Kirana, Zepto-Fast Groceries & Hot Food</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --yellow: #F8CB46;
+      --yellow-deep: #EAB308;
+      --green: #0C831F;
+      --green-dark: #086317;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --ink: #171A21;
+      --muted: #686B78;
+      --line: #E5E7EB;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Animated Splash (Blinkit + Zepto/Zomato vibe) */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 4000;
+      background: linear-gradient(160deg, #F8CB46 0%, #FDE047 55%, #0C831F 190%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      animation: splashOut 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.35s forwards;
+    }
+
+    @keyframes splashOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
+    }
+
+    .logo-ring {
+      width: 104px;
+      height: 104px;
+      border-radius: 30px;
+      background: var(--green);
+      color: var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      font-weight: 900;
+      box-shadow: 0 22px 44px rgba(12, 131, 31, 0.35);
+      animation: logoPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes logoPop {
+      0% { opacity: 0; transform: scale(0.45) rotate(-14deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .splash-title {
+      margin: 18px 0 6px;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      animation: riseIn 0.55s ease 0.18s both;
+    }
+    .splash-title span { color: var(--green); }
+
+    .splash-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      animation: riseIn 0.55s ease 0.32s both;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -180%);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 3500;
+      transition: transform 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+    }
+    .toast.show { transform: translate(-50%, 0); }
+
+    /* Auth Screen */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background:
+        radial-gradient(circle at top right, rgba(12,131,31,0.12), transparent 45%),
+        linear-gradient(180deg, var(--yellow) 0 230px, var(--bg) 230px 100%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(23, 26, 33, 0.1);
+      animation: riseIn 0.45s ease both;
+    }
+
+    .auth-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .badge-logo {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: var(--yellow); color: var(--green);
+      border: 1.5px solid var(--yellow-deep);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 20px;
+    }
+    .auth-card h1 { margin: 0; font-size: 25px; font-weight: 900; }
+    .auth-card h1 span { color: var(--green); }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .stack { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+    .lbl { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 5px; }
+
+    .phone-row {
+      display: flex; align-items: center;
+      background: #F9FAFB; border: 1.5px solid #D1D5DB; border-radius: 13px; overflow: hidden;
+    }
+    .phone-prefix { padding: 12px; font-size: 13px; font-weight: 800; color: var(--green); background: #EEF2F6; border-right: 1px solid #D1D5DB; }
+    .phone-row input { border: none !important; background: transparent !important; flex: 1; }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1.5px solid #D1D5DB;
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #F9FAFB;
+      color: var(--ink);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--green); background: #FFFFFF; }
+
+    .btn-green {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--green);
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(12, 131, 31, 0.25);
+    }
+    .btn-green:active { transform: scale(0.99); background: var(--green-dark); }
+
+    .btn-danger {
+      border: 1px solid #FECACA;
+      background: #FEF2F2;
+      color: #DC2626;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Main App */
+    .app { padding-bottom: 104px; }
+
+    .header {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--yellow);
+      border-bottom: 1px solid var(--yellow-deep);
+      box-shadow: 0 4px 14px rgba(23, 26, 33, 0.06);
+    }
+    .header-inner {
+      max-width: 1020px; margin: 0 auto; padding: 10px 14px 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand-btn { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+    .brand-name { font-size: 18px; font-weight: 900; line-height: 1.05; }
+    .brand-name span { color: var(--green); }
+    .eta { font-size: 11px; font-weight: 800; color: #27272A; }
+
+    .nav-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill {
+      border: 1px solid rgba(0,0,0,0.1);
+      background: #FFFFFF; color: var(--ink);
+      border-radius: 999px; padding: 6px 10px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .badge-num { background: var(--green); color: #FFFFFF; border-radius: 999px; padding: 1px 6px; font-size: 10px; }
+
+    .search-area { max-width: 1020px; margin: 0 auto; padding: 2px 14px 10px; }
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: #FFFFFF; border-radius: 13px; padding: 8px 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .search-box input { border: none; background: transparent; padding: 0; flex: 1; font-size: 13px; }
+
+    .cat-strip {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--line);
+    }
+    .cat-inner {
+      max-width: 1020px; margin: 0 auto; padding: 8px 14px;
+      display: flex; gap: 8px; overflow-x: auto;
+    }
+    .cat-chip {
+      flex: 0 0 auto;
+      border: 1px solid #D1D5DB;
+      background: #F4F6F9;
+      color: #374151;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-chip.active { background: var(--green); color: #FFFFFF; border-color: var(--green); }
+
+    .main { max-width: 1020px; margin: 0 auto; padding: 12px 14px 0; }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0C831F 0%, #16A34A 68%, #F8CB46 155%);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 24px rgba(12, 131, 31, 0.18);
+    }
+    .hero-card h2 { margin: 6px 0 3px; font-size: 19px; font-weight: 900; }
+    .hero-tag { background: var(--yellow); color: var(--ink); font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
+    .hero-speed { background: #FFFFFF; color: var(--green); font-weight: 900; font-size: 12px; padding: 9px 12px; border-radius: 12px; white-space: nowrap; }
+
+    .live-strip {
+      margin-top: 10px;
+      background: #FFFBEB;
+      border: 1.5px solid var(--yellow);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer;
+    }
+
+    .sec-row { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 10px; }
+    .sec-row h3 { margin: 0; font-size: 16px; font-weight: 900; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 700px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(23,26,33,0.03);
+    }
+    .thumb { position: relative; height: 114px; border-radius: 12px; overflow: hidden; background: #F3F4F6; margin-bottom: 8px; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .chip-tag {
+      position: absolute; top: 6px; left: 6px;
+      background: var(--yellow); color: var(--ink);
+      font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
+    }
+    .p-title { font-size: 13px; font-weight: 800; margin: 0 0 2px; }
+    .p-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 9px; }
+
+    .add-btn {
+      border: 1.5px solid var(--green);
+      background: #F0FDF4;
+      color: var(--green);
+      border-radius: 9px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .qty-box { display: inline-flex; align-items: center; background: var(--green); color: #FFFFFF; border-radius: 9px; overflow: hidden; }
+    .qty-box button { border: none; background: transparent; color: #FFFFFF; width: 26px; height: 28px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .qty-box span { min-width: 18px; text-align: center; font-size: 12px; font-weight: 800; }
+
+    /* Zepto/Zomato Floating Cart Bar */
+    .cart-dock { position: fixed; left: 0; right: 0; bottom: 14px; z-index: 60; padding: 0 14px; }
+    .cart-dock-btn {
+      max-width: 992px; width: 100%; margin: 0 auto;
+      background: var(--green); color: #FFFFFF; border: none; border-radius: 16px;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; box-shadow: 0 12px 26px rgba(12, 131, 31, 0.35);
+    }
+
+    /* Modals */
+    .modal {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(23, 26, 33, 0.58);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 700px) { .modal { align-items: center; padding: 18px; } }
+    .sheet {
+      width: 100%; max-width: 540px; max-height: 88vh;
+      background: var(--card); border-radius: 22px 22px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 700px) { .sheet { border-radius: 22px; } }
+    .sheet-sm { max-width: 420px; }
+    .sheet-hd { padding: 14px 16px; border-bottom: 1px solid var(--line); background: #F9FAFB; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sheet-hd h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .close-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: #FFFFFF; font-weight: 800; cursor: pointer; }
+    .sheet-bd { padding: 16px; overflow-y: auto; flex: 1; }
+    .sheet-ft { padding: 14px 16px 18px; border-top: 1px solid var(--line); background: #F9FAFB; }
+    .box { background: #F4F6F9; border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+
+    .tabs { display: flex; border-bottom: 1px solid var(--line); background: #F9FAFB; }
+    .tab { flex: 1; border: none; background: transparent; color: var(--muted); padding: 11px 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab.active { color: var(--green); background: #FFFFFF; border-bottom: 2.5px solid var(--green); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-val { font-size: 18px; font-weight: 900; margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash" class="splash">
+    <div class="logo-ring">Z⚡</div>
+    <div class="splash-title">Zynk<span>Kart</span></div>
+    <div class="splash-pill">⚡ Kirana • Zepto-Fast • Hot Food</div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Login Screen -->
+  <section id="authSec" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div class="badge-logo">Z⚡</div>
+        <div>
+          <h1>Zynk<span>Kart</span></h1>
+          <div class="muted">Blinkit Speed • Kirana &amp; Fast Food</div>
+        </div>
+      </div>
+      <div class="muted">Mobile number aur email daalo — turant store khulega.</div>
+
+      <div class="stack">
+        <div>
+          <label class="lbl" for="inPhone">Mobile Number (+91)</label>
+          <div class="phone-row">
+            <span class="phone-prefix">+91</span>
+            <input id="inPhone" type="tel" inputmode="numeric" maxlength="14" placeholder="9876543210" />
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="inEmail">Email Address</label>
+          <input id="inEmail" type="email" placeholder="name@example.com" />
+        </div>
+        <div>
+          <label class="lbl" for="inName">Your Name (Optional)</label>
+          <input id="inName" type="text" placeholder="Your Name" />
+        </div>
+        <button id="btnLogin" type="button" class="btn-green">Continue to ZynkKart →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main App -->
+  <div id="appSec" class="app hidden">
+    <header class="header">
+      <div class="header-inner">
+        <div id="secretBrand" class="brand-btn">
+          <div class="badge-logo" style="width:36px;height:36px;font-size:17px;background:#0C831F;color:#F8CB46;border:none;">Z⚡</div>
+          <div>
+            <div class="brand-name">Zynk<span>Kart</span></div>
+            <div class="eta">10 mins delivery</div>
+          </div>
+        </div>
+
+        <div class="nav-pills">
+          <button id="btnNotif" type="button" class="pill">Alerts <span id="notifCnt" class="badge-num">0</span></button>
+          <button id="btnOrders" type="button" class="pill">Orders</button>
+          <button id="btnHelp" type="button" class="pill">Support</button>
+          <button id="btnAcc" type="button" class="pill"><span id="accShort">Account</span></button>
+        </div>
+      </div>
+
+      <div class="search-area">
+        <div class="search-box">
+          <span>🔍</span>
+          <input id="inSearch" type="search" placeholder="Search burger, momos, atta, dal, milk..." />
+        </div>
+      </div>
+    </header>
+
+    <div class="cat-strip">
+      <div id="catBar" class="cat-inner"></div>
+    </div>
+
+    <main class="main">
+      <div class="hero-card">
+        <div>
+          <span class="hero-tag">ZYNKKART EXPRESS</span>
+          <h2>Kirana &amp; Hot Fast Food</h2>
+          <div style="font-size:12px;opacity:0.95;">Fresh groceries &amp; kitchen meals at your door</div>
+        </div>
+        <div class="hero-speed">10 MIN</div>
+      </div>
+
+      <div id="liveBanner" class="live-strip hidden">
+        <div>
+          <div id="liveTitle" style="font-weight:800;font-size:13px;">Active Order</div>
+          <div id="liveSub" class="muted">Tap to track live status</div>
+        </div>
+        <span style="color:#0C831F;font-weight:900;font-size:12px;">Track →</span>
+      </div>
+
+      <div class="sec-row">
+        <h3 id="secTitle">All Items</h3>
+        <span id="secCount" class="muted"></span>
+      </div>
+      <div id="grid" class="grid"></div>
+    </main>
+
+    <div id="cartFloat" class="cart-dock hidden">
+      <button id="btnCartOpen" type="button" class="cart-dock-btn">
+        <div style="text-align:left;">
+          <strong id="cartBarQty" style="font-size:13px;">0 ITEMS</strong>
+          <div id="cartBarAmt" style="font-size:13px;font-weight:900;">Rs 0</div>
+        </div>
+        <div style="font-weight:900;font-size:14px;">View Cart →</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Notifications Modal -->
+  <div id="mNotif" class="modal hidden">
+    <div class="sheet sheet-sm">
+      <div class="sheet-hd"><h3>Notifications</h3><button id="cNotif" type="button" class="close-btn">✕</button></div>
+      <div id="bNotif" class="sheet-bd"></div>
+    </div>
+  </div>
+
+  <!-- Support Modal -->
+  <div id="mHelp" class="modal hidden">
+    <div class="sheet sheet-sm">
+      <div class="sheet-hd"><h3>Customer Support</h3><button id="cHelp" type="button" class="close-btn">✕</button></div>
+      <div class="sheet-bd">
+        <div class="box">
+          <div style="font-weight:800;font-size:13px;">Order mein koi issue hai?</div>
+          <div class="muted" style="margin-top:3px;">Ticket bhejo, yahan record ho jaayega.</div>
+        </div>
+        <form id="helpForm" class="stack">
+          <select id="helpTopic">
+            <option value="Delivery Delay">Delivery Delay</option>
+            <option value="Missing / Damaged Item">Missing / Damaged Item</option>
+            <option value="Payment Query">Payment Query</option>
+          </select>
+          <textarea id="helpMsg" rows="3" placeholder="Apni problem likho..." required></textarea>
+          <button type="submit" class="btn-green">Send Support Request</button>
+        </form>
+        <div id="helpList" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Modal -->
+  <div id="mAcc" class="modal hidden">
+    <div class="sheet sheet-sm">
+      <div class="sheet-hd"><h3>My Account</h3><button id="cAcc" type="button" class="close-btn">✕</button></div>
+      <div class="sheet-bd">
+        <div class="box">
+          <div id="accFullName" style="font-weight:800;font-size:15px;">Customer</div>
+          <div id="accFullPhone" style="color:#0C831F;font-weight:700;font-size:13px;margin-top:3px;">+91</div>
+          <div id="accFullEmail" class="muted" style="margin-top:2px;"></div>
+        </div>
+        <button id="btnLogout" type="button" class="btn-danger" style="width:100%;">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="mCart" class="modal hidden">
+    <div class="sheet">
+      <div class="sheet-hd"><h3>Checkout Cart</h3><button id="cCart" type="button" class="close-btn">✕</button></div>
+      <div id="bCart" class="sheet-bd"></div>
+      <div id="fCart" class="sheet-ft">
+        <label class="lbl" for="inAddr">Delivery Address</label>
+        <textarea id="inAddr" rows="2" placeholder="House no., street, landmark..."></textarea>
+        <div style="margin-top:10px;font-size:13px;"
